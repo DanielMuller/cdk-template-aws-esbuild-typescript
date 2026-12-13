@@ -1,0 +1,126 @@
+name: Deploy
+
+on:
+    workflow_call:
+        inputs:
+            environment:
+                description: GitHub environment with required reviewers for deploy approval
+                type: string
+                required: true
+        secrets:
+            AWS_DEPLOY_ROLE_ARN:
+                required: true
+            AWS_REGION:
+                required: true
+
+concurrency:
+    group: deploy-${{ github.ref }}
+    cancel-in-progress: false
+
+permissions:
+    id-token: write # required for OIDC
+    contents: read
+
+jobs:
+    validate:
+        name: Lint & Test
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Lint
+              run: npm run lint
+
+            - name: Test
+              run: npm run test:ci
+
+    diff:
+        name: CDK Diff
+        runs-on: ubuntu-latest
+        needs: validate
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v6
+              with:
+                  role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+                  aws-region: ${{ secrets.AWS_REGION }}
+
+            - name: CDK Diff
+              id: diff
+              run: |
+                  set +e
+                  DIFF_OUTPUT=$(npx cdk diff --all 2>&1)
+                  DIFF_EXIT=$?
+                  set -e
+
+                  echo "$DIFF_OUTPUT"
+
+                  # Strip ANSI colour codes for the summary
+                  DIFF_CLEAN=$(echo "$DIFF_OUTPUT" | sed 's/\x1b\[[0-9;]*m//g')
+
+                  {
+                    echo "## CDK Diff"
+                    echo ""
+                    if [ $DIFF_EXIT -ne 0 ]; then
+                      echo "> [!CAUTION]"
+                      echo "> CDK diff exited with code $DIFF_EXIT — review carefully before approving."
+                      echo ""
+                    fi
+                    echo "\`\`\`"
+                    echo "$DIFF_CLEAN"
+                    echo "\`\`\`"
+                  } >> "$GITHUB_STEP_SUMMARY"
+
+                  exit $DIFF_EXIT
+
+    deploy:
+        name: Deploy
+        runs-on: ubuntu-latest
+        needs: diff
+        environment: ${{ inputs.environment }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v6
+              with:
+                  role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+                  aws-region: ${{ secrets.AWS_REGION }}
+
+            - name: Deploy
+              run: npx cdk deploy --all --require-approval never

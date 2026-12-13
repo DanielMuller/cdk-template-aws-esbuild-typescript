@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# AC baseline pre-push hook (Husky v9+).
+# Fail the push on known-vulnerable dependencies, then run the test suite.
+# Audit runs on push (not commit) to keep commits fast.
+
+npm audit --audit-level=high
+npm test --if-present
