@@ -4,13 +4,13 @@ A GitHub template repository for AWS CDK projects using TypeScript and esbuild.
 
 Includes:
 
-- **TypeScript** with strict settings via `@tsconfig/node24`
+- **TypeScript** with strict settings via `@tsconfig/node26`
 - **esbuild** for fast Lambda bundling
 - **Vitest** for unit tests with v8 coverage
 - **ESLint** (TypeScript, unicorn, jsdoc, n) + **Prettier** with import sorting
 - **Husky** git hooks — commit-msg (commitlint), pre-commit (lint-staged), pre-push (tests)
 - **Commitlint** enforcing conventional commits
-- Node 24 / npm 10 enforced via `engines` and `.nvmrc`
+- Node 26 / npm 11 enforced via `engines` and `.nvmrc`
 
 ## Creating a new project from this template
 

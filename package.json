@@ -2,8 +2,8 @@
   "name": "cdk-template-aws-esbuild-typescript",
   "version": "0.0.0",
   "engines": {
-    "node": ">=24.0.0 <25.0.0",
-    "npm": ">=10.0.0"
+    "node": ">=26.0.0 <27.0.0",
+    "npm": ">=11.0.0"
   },
   "description": "Lorem Ipsum",
   "homepage": "https://github.com/DanielMuller/cdk-template-aws-esbuild-typescript",
@@ -49,9 +49,9 @@
     "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
     "@trivago/prettier-plugin-sort-imports": "7.0.0",
-    "@tsconfig/node24": "24.0.6",
+    "@tsconfig/node26": "26.0.2",
     "@types/aws-lambda": "8.10.165",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.12",
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
     "@vitest/coverage-v8": "5.1.2",
